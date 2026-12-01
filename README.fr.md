@@ -38,11 +38,11 @@ DataDiff Storyteller s’adresse aux équipes data qui reçoivent deux versions 
 
 Cas d’usage typiques :
 
-- comparer un fichier clients d’une année sur l’autre ;
-- valider un export avant chargement dans un data warehouse ;
-- passer en revue une migration entre deux versions de pipeline ;
-- détecter une dégradation de qualité après un changement amont ;
-- produire un rapport de changement lisible pour des métiers.
+- Comparer un fichier clients d’une année sur l’autre ;
+- Valider un export avant chargement dans un data warehouse ;
+- Passer en revue une migration entre deux versions de pipeline ;
+- Détecter une dégradation de qualité après un changement amont ;
+- Produire un rapport de changement lisible pour des métiers.
 
 L’application ne répond pas seulement à « qu’est-ce qui est différent ? ». Elle répond à « que signifie cette différence ? ».
 
@@ -67,15 +67,15 @@ Exemple du style de sortie recherché :
 
 Chaque changement détecté est stocké sous forme de finding structuré contenant :
 
-- un identifiant stable ;
-- une catégorie ;
-- un niveau de sévérité ;
-- un titre ;
-- une phrase narrative ;
-- les colonnes concernées ;
-- des métriques techniques ;
-- une recommandation optionnelle ;
-- des exemples de preuves optionnels.
+- Un identifiant stable ;
+- Une catégorie ;
+- Un niveau de sévérité ;
+- Un titre ;
+- Une phrase narrative ;
+- Les colonnes concernées ;
+- Des métriques techniques ;
+- Une recommandation optionnelle ;
+- Des exemples de preuves optionnels.
 
 ## Trois modes de lecture
 
@@ -83,12 +83,12 @@ Chaque changement détecté est stocké sous forme de finding structuré contena
 
 La page Vue d’ensemble fournit le résumé exécutif :
 
-- score de santé ;
-- nombre de findings critiques, élevés et moyens ;
-- évolution du volume de lignes ;
-- évolution du nombre de colonnes ;
-- comparaison des taux de valeurs manquantes ;
-- principaux findings priorisés.
+- Score de santé ;
+- Nombre de findings critiques, élevés et moyens ;
+- Évolution du volume de lignes ;
+- Évolution du nombre de colonnes ;
+- Comparaison des taux de valeurs manquantes ;
+- Principaux findings priorisés.
 
 Ce mode est pensé pour le triage rapide.
 
@@ -119,44 +119,44 @@ Le MVP accepte des fichiers texte délimités, principalement CSV.
 
 Options disponibles sur la page d’import :
 
-- détection automatique ou manuelle du séparateur ;
-- virgule, point-virgule, tabulation, tube ;
-- détection automatique ou choix manuel de l’encodage ;
+- Détection automatique ou manuelle du séparateur ;
+- Virgule, point-virgule, tabulation, tube ;
+- Détection automatique ou choix manuel de l’encodage ;
 - UTF-8, UTF-8 avec BOM, Latin-1, CP1252 ;
-- limite de lignes pour protéger la mémoire.
+- Limite de lignes pour protéger la mémoire.
 
 Traitement des données dans le MVP :
 
-- les fichiers importés sont parsés en mémoire applicative ;
-- les résultats d’analyse sont stockés dans le session state Streamlit ;
-- aucun stockage permanent en base n’est implémenté ;
-- aucun appel LLM externe n’est requis pour le moteur de narration déterministe.
+- Les fichiers importés sont parsés en mémoire applicative ;
+- Les résultats d’analyse sont stockés dans le session state Streamlit ;
+- Aucun stockage permanent en base n’est implémenté ;
+- Aucun appel LLM externe n’est requis pour le moteur de narration déterministe.
 
 ## Principes méthodologiques
 
 L’application suit des règles de traçabilité strictes :
 
-- les faits numériques sont calculés d’abord ;
-- les phrases narratives sont générées à partir de findings structurés ;
-- aucun chiffre n’est inventé par la couche de reporting ;
-- les valeurs manquantes ne sont pas imputées ;
-- chaque signal mentionne la colonne concernée et la métrique déclenchante ;
-- chaque recommandation est liée à un changement détecté ;
-- les contrôles statistiques sont génériques et ne dépendent pas d’un dataset de démonstration ;
-- les contrôles de règles métier sont documentés et actuellement basés sur des mots-clés.
+- Les faits numériques sont calculés d’abord ;
+- Les phrases narratives sont générées à partir de findings structurés ;
+- Aucun chiffre n’est inventé par la couche de reporting ;
+- Les valeurs manquantes ne sont pas imputées ;
+- Chaque signal mentionne la colonne concernée et la métrique déclenchante ;
+- Chaque recommandation est liée à un changement détecté ;
+- Les contrôles statistiques sont génériques et ne dépendent pas d’un dataset de démonstration ;
+- Les contrôles de règles métier sont documentés et actuellement basés sur des mots-clés.
 
 ## Limitations assumées
 
 Ces limitations sont assumées dans le MVP actuel :
 
-- le format d’entrée public est CSV ;
+- Le format d’entrée public est CSV ;
 - Parquet, tables SQL et intégration dbt sont des éléments de feuille de route ;
-- les règles métier reposent actuellement sur des mots-clés dans les noms de colonnes tels que age, email, amount, value, price, revenue, montant ou lifetime ;
-- la détection de renommage est heuristique et expose un score de confiance ;
-- les fichiers très volumineux peuvent dépasser les limites mémoire même avec des options d’échantillonnage ;
-- le profilage DuckDB est disponible en mode expérimental, tandis que le moteur de diff détaillé repose encore sur pandas ;
-- les seuils statistiques sont implémentés dans le code mais pas encore entièrement exposés dans l’UI ;
-- l’outil explique des changements, il ne répare pas les données automatiquement.
+- Les règles métier reposent actuellement sur des mots-clés dans les noms de colonnes tels que age, email, amount, value, price, revenue, montant ou lifetime ;
+- La détection de renommage est heuristique et expose un score de confiance ;
+- Les fichiers très volumineux peuvent dépasser les limites mémoire même avec des options d’échantillonnage ;
+- Le profilage DuckDB est disponible en mode expérimental, tandis que le moteur de diff détaillé repose encore sur pandas ;
+- Les seuils statistiques sont implémentés dans le code mais pas encore entièrement exposés dans l’UI ;
+- L’outil explique des changements, il ne répare pas les données automatiquement.
 
 ## Installation locale
 
@@ -189,7 +189,7 @@ Si PowerShell bloque l’exécution de scripts, soit autoriser les scripts pour 
 
 soit contourner l’activation et exécuter directement le Python de l’environnement :
 
-    .venv\Scripts\python.exe -m streamlit run Home.py
+    .venv\Scripts\python.exe -m streamlit run app.py
 
 Installer les dépendances :
 
@@ -197,7 +197,7 @@ Installer les dépendances :
 
 Démarrer l’application :
 
-    streamlit run Home.py
+    streamlit run app.py
 
 Ouvrir :
 
@@ -218,20 +218,24 @@ Les démonstrations publiques peuvent se réveiller après une période d’inac
 ## Structure du projet
 
     datadiff-storyteller/
-    ├── Home.py
-    ├── app_pages/
+    ├── app.py
+    ├── views/
     ├── core/
+    ├── i18n/
     ├── models/
     │   └── schemas.py
-    ├── components/
+    ├── ui/
     │   ├── charts.py
+    │   ├── components.py
     │   ├── icons.py
-    │   └── layout.py
+    │   ├── nav.py
+    │   └── theme.py
     ├── assets/
-    │   ├── icons/
+    │   ├── screenshots/
     │   ├── logo.svg
     │   ├── report.css
-    │   └── styles.css
+    │   ├── styles.css
+    │   └── suite.css
     ├── templates/
     │   └── report.html
     ├── scripts/

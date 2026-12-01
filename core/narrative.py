@@ -3,7 +3,8 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Optional
 
-from core.i18n import category_label, t
+from i18n.catalog import t
+from i18n.helpers import category_label
 from core.scoring import sort_findings
 from models.schemas import Finding
 

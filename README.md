@@ -38,11 +38,11 @@ DataDiff Storyteller is designed for data teams that receive two versions of the
 
 Typical use cases:
 
-- comparing a customer file from one year to the next;
-- validating an export before loading it into a data warehouse;
-- reviewing a migration between two pipeline versions;
-- detecting quality degradation after an upstream change;
-- producing a readable change report for business stakeholders.
+- Comparing a customer file from one year to the next;
+- Validating an export before loading it into a data warehouse;
+- Reviewing a migration between two pipeline versions;
+- Detecting quality degradation after an upstream change;
+- Producing a readable change report for business stakeholders.
 
 The application does not only answer "what is different?". It answers "what does this difference mean?".
 
@@ -67,15 +67,15 @@ Example of the intended output style:
 
 Each detected change is stored as a structured finding with:
 
-- a stable identifier;
-- a category;
-- a severity level;
-- a title;
-- a narrative sentence;
-- affected columns;
-- technical metrics;
-- an optional recommendation;
-- optional evidence samples.
+- A stable identifier;
+- A category;
+- A severity level;
+- A title;
+- A narrative sentence;
+- Affected columns;
+- Technical metrics;
+- An optional recommendation;
+- Optional evidence samples.
 
 ## Three reading modes
 
@@ -83,12 +83,12 @@ Each detected change is stored as a structured finding with:
 
 The overview page provides the executive summary:
 
-- health score;
-- critical, high, and medium finding counts;
-- row volume evolution;
-- column count evolution;
-- missing-rate comparison;
-- top prioritized findings.
+- Health score;
+- Critical, high, and medium finding counts;
+- Row volume evolution;
+- Column count evolution;
+- Missing-rate comparison;
+- Top prioritized findings.
 
 This mode is intended for quick triage.
 
@@ -119,44 +119,44 @@ The MVP accepts delimited text files, mainly CSV.
 
 Supported options in the import page:
 
-- automatic or manual separator detection;
-- comma, semicolon, tab, pipe;
-- automatic or manual encoding;
+- Automatic or manual separator detection;
+- Comma, semicolon, tab, pipe;
+- Automatic or manual encoding;
 - UTF-8, UTF-8 with BOM, Latin-1, CP1252;
-- maximum row limit to protect memory.
+- Maximum row limit to protect memory.
 
 Data handling in the MVP:
 
-- uploaded files are parsed in application memory;
-- analysis results are stored in the Streamlit session state;
-- no permanent database storage is implemented;
-- no external LLM call is required for the deterministic narrative engine.
+- Uploaded files are parsed in application memory;
+- Analysis results are stored in the Streamlit session state;
+- No permanent database storage is implemented;
+- No external LLM call is required for the deterministic narrative engine.
 
 ## Methodological principles
 
 The application follows strict traceability rules:
 
-- numerical facts are computed first;
-- narrative sentences are generated from structured findings;
-- no number is invented by the reporting layer;
-- missing values are not imputed;
-- every signal mentions the affected column and the metric that triggered it;
-- every recommendation is tied to a detected change;
-- statistical checks are generic and do not depend on a demo dataset;
-- business-rule checks are documented and currently keyword-based.
+- Numerical facts are computed first;
+- Narrative sentences are generated from structured findings;
+- No number is invented by the reporting layer;
+- Missing values are not imputed;
+- Every signal mentions the affected column and the metric that triggered it;
+- Every recommendation is tied to a detected change;
+- Statistical checks are generic and do not depend on a demo dataset;
+- Business-rule checks are documented and currently keyword-based.
 
 ## Assumed limitations
 
 These limitations are assumed in the current MVP:
 
-- the public input format is CSV;
+- The public input format is CSV;
 - Parquet, SQL tables, and dbt integration are roadmap items;
-- business rules currently rely on column-name keywords such as age, email, amount, value, price, revenue, montant, or lifetime;
-- rename detection is heuristic and exposes a confidence score;
-- very large files may exceed memory limits even with row sampling options;
+- Business rules currently rely on column-name keywords such as age, email, amount, value, price, revenue, montant, or lifetime;
+- Rename detection is heuristic and exposes a confidence score;
+- Very large files may exceed memory limits even with row sampling options;
 - DuckDB profiling is available as an experimental path, while the detailed diff engine still relies on pandas;
-- statistical thresholds are implemented in code but not yet fully exposed in the UI;
-- the tool explains changes, it does not repair data automatically.
+- Statistical thresholds are implemented in code but not yet fully exposed in the UI;
+- The tool explains changes, it does not repair data automatically.
 
 ## Local installation
 
@@ -189,7 +189,7 @@ If PowerShell blocks script execution, either allow current-user scripts:
 
 or bypass activation and run the environment Python directly:
 
-    .venv\Scripts\python.exe -m streamlit run Home.py
+    .venv\Scripts\python.exe -m streamlit run app.py
 
 Install dependencies:
 
@@ -197,7 +197,7 @@ Install dependencies:
 
 Start the application:
 
-    streamlit run Home.py
+    streamlit run app.py
 
 Open:
 
@@ -218,20 +218,24 @@ Public demos may cold-start after inactivity. If a link is slow, reload once.
 ## Project structure
 
     datadiff-storyteller/
-    ├── Home.py
-    ├── app_pages/
+    ├── app.py
+    ├── views/
     ├── core/
+    ├── i18n/
     ├── models/
     │   └── schemas.py
-    ├── components/
+    ├── ui/
     │   ├── charts.py
+    │   ├── components.py
     │   ├── icons.py
-    │   └── layout.py
+    │   ├── nav.py
+    │   └── theme.py
     ├── assets/
-    │   ├── icons/
+    │   ├── screenshots/
     │   ├── logo.svg
     │   ├── report.css
-    │   └── styles.css
+    │   ├── styles.css
+    │   └── suite.css
     ├── templates/
     │   └── report.html
     ├── scripts/

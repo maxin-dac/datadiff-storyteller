@@ -7,7 +7,7 @@ from typing import Optional
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from core.i18n import t
+from i18n.catalog import t
 from models.schemas import Finding
 
 ROOT = Path(__file__).resolve().parents[1]

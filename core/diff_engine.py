@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from core.findings import make_finding
-from core.i18n import (
+from i18n.helpers import (
     nar_dist_categorical,
     nar_dist_numeric,
     nar_dup_key,
@@ -43,6 +43,30 @@ def _deduplicate_findings(findings: list[Finding]) -> list[Finding]:
     return sort_findings(list(best.values()))
 
 
+def _drop_redundant_outlier_findings(findings: list[Finding]) -> list[Finding]:
+    """Drop outlier findings shadowed by a business-rule finding on the same column.
+
+    A value like amount = -30 violates the negative-amount business rule AND falls
+    outside the baseline IQR bounds: reporting both double-penalizes the same
+    evidence. The more specific business-rule finding wins and the outlier finding
+    for that column is discarded. Business-rule findings are never dropped.
+    """
+    business_rule_columns = {
+        column
+        for finding in findings
+        if finding.category == "business_rule"
+        for column in finding.columns
+    }
+    if not business_rule_columns:
+        return findings
+    return [
+        finding
+        for finding in findings
+        if finding.category != "outliers"
+        or not any(column in business_rule_columns for column in finding.columns)
+    ]
+
+
 def _is_numeric_profile(profile: dict) -> bool:
     return isinstance(profile.get("numeric"), dict)
 
@@ -56,6 +80,12 @@ def calculate_psi(baseline_values: pd.Series, compare_values: pd.Series, bins: i
     compare = pd.to_numeric(compare_values, errors="coerce").dropna().astype(float)
 
     if baseline.empty or compare.empty:
+        return 0.0
+
+    # Small samples: quantile bins fitted on <30 observations per side are
+    # dominated by sampling noise and produce spurious "drift" findings -
+    # report no PSI instead of an unreliable one.
+    if len(baseline) < 30 or len(compare) < 30:
         return 0.0
 
     quantiles = np.linspace(0, 1, bins + 1)
@@ -207,7 +237,9 @@ def _null_findings(mappings, pb, pc, lang):
         elif delta <= -0.15:
             severity = "info"
         else:
-            severity = "low"
+            # Small improvement (-0.15 < delta < 0): an improvement in null rate is
+            # informational, consistent with the large-improvement branch above.
+            severity = "info"
         title, narrative, reco = nar_nulls(lang, mapping.compare_column, rate_b, rate_c, delta, delta > 0)
         findings.append(make_finding(
             finding_id=f"nulls_{mapping.compare_column}", category="nulls", severity=severity,
@@ -216,6 +248,25 @@ def _null_findings(mappings, pb, pc, lang):
             recommendation=reco,
         ))
     return findings
+
+
+def _is_identifier_like(bprof: dict, cprof: dict) -> bool:
+    """Detect identifier-like columns (emails, uuids, phone numbers...).
+
+    Such columns are profiled as categorical even though almost every value is
+    distinct; comparing category shares on them turns a single new identifier
+    into a false "new significant category" finding. A column is treated as an
+    identifier when its cardinality ratio (unique_count / non-null count) is
+    above 0.90 on both sides.
+    """
+    ratios = []
+    for profile in (bprof, cprof):
+        unique_count = profile.get("unique_count")
+        non_null_count = profile.get("categorical", {}).get("count")
+        if not unique_count or not non_null_count:
+            return False
+        ratios.append(float(unique_count) / float(non_null_count))
+    return all(ratio > 0.90 for ratio in ratios)
 
 
 def _distribution_findings(df_b, df_c, pb, pc, mappings, lang):
@@ -261,6 +312,10 @@ def _distribution_findings(df_b, df_c, pb, pc, mappings, lang):
         if _is_categorical_profile(bprof) and _is_categorical_profile(cprof):
             bc = bprof["categorical"]
             cc = cprof["categorical"]
+            if _is_identifier_like(bprof, cprof):
+                # Identifier column (email, uuid, phone...): new distinct values are
+                # expected on identifiers and are not a real category-distribution shift.
+                continue
             bshares = bc.get("category_shares", {})
             cshares = cc.get("category_shares", {})
             bcomplete = bc.get("category_shares_complete", len(bshares) >= bprof.get("unique_count", len(bshares)))
@@ -344,7 +399,9 @@ def _outlier_findings(df_b, df_c, pb, pc, mappings, lang):
         elif rate_c - rate_b >= 0.01 or count >= 20:
             severity = "medium"
         else:
-            continue
+            # A handful of new outliers on a large dataset still deserves a low-severity
+            # finding rather than being silently dropped.
+            severity = "low"
         sample = series[mask].astype(str).head(10).tolist()
         title, narrative, reco = nar_outliers(lang, mapping.compare_column, count, lower, upper, rate_b, rate_c)
         findings.append(make_finding(
@@ -541,4 +598,5 @@ def generate_findings(
     findings.extend(_duplicate_findings(profile_baseline, profile_compare, mappings, lang))
     findings.extend(_quality_findings(mappings, profile_baseline, profile_compare, lang))
 
-    return _deduplicate_findings(findings)
+    findings = _deduplicate_findings(findings)
+    return _drop_redundant_outlier_findings(findings)

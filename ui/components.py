@@ -1,38 +1,15 @@
 from __future__ import annotations
 
 import json
-import os
-import re
 from html import escape
-from pathlib import Path
 from typing import Any
 
 import streamlit as st
 
-from components.icons import icon
-from core.i18n import get_lang, t
+from i18n.catalog import t
+from i18n.helpers import get_lang
 from models.schemas import Finding
-
-ROOT = Path(__file__).resolve().parents[1]
-LOGO_PATH = ROOT / "assets" / "logo.svg"
-VERSION_PATH = ROOT / "VERSION"
-
-BRAND_LOGO_SVG = """
-<svg viewBox="0 0 64 64" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo">
-  <defs>
-    <linearGradient id="ddsBrandGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2563EB"/>
-      <stop offset="1" stop-color="#7C3AED"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#ddsBrandGrad)"/>
-  <path d="M17 23c0-2.76 5.37-5 12-5s12 2.24 12 5-5.37 5-12 5-12-2.24-12-5Z" fill="#FFFFFF" fill-opacity="0.95"/>
-  <path d="M17 23v9c0 2.76 5.37 5 12 5s12-2.24 12-5v-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-  <path d="M17 32v9c0 2.76 5.37 5 12 5s12-2.24 12-5v-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-opacity="0.72"/>
-  <path d="M43 18l5 5-5 5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M48 23H39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-</svg>
-"""
+from ui.icons import icon
 
 CATEGORY_ICONS = {
     "schema": "schema",
@@ -74,32 +51,8 @@ def html_block(html: str) -> None:
     _html(html)
 
 
-def _minify_svg(svg: str) -> str:
+def minify_svg(svg: str) -> str:
     return " ".join(svg.split())
-
-
-def _read_version() -> str:
-    try:
-        value = VERSION_PATH.read_text(encoding="utf-8").strip()
-        return value or "0.0.0"
-    except Exception:
-        return "0.0.0"
-
-
-def inline_logo(size: int = 32, css_class: str = "app-logo") -> str:
-    return f'<span class="{css_class}" style="--logo-size:{size}px">{_minify_svg(LOGO_SVG) if False else ""}</span>'
-
-
-LOGO_SVG = """
-<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="currentColor" fill-opacity="0.12"/>
-  <path d="M17 23c0-2.76 5.37-5 12-5s12 2.24 12 5-5.37 5-12 5-12-2.24-12-5Z" fill="currentColor" fill-opacity="0.95"/>
-  <path d="M17 23v9c0 2.76 5.37 5 12 5s12-2.24 12-5v-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-  <path d="M17 32v9c0 2.76 5.37 5 12 5s12-2.24 12-5v-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-opacity="0.72"/>
-  <path d="M43 18l5 5-5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M48 23H39" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-</svg>
-"""
 
 
 def _severity_label(severity: str, lang: str) -> str:
@@ -181,50 +134,6 @@ def _evidence_details(evidence: dict, lang: str) -> str:
         f'<pre class="dds-pre">{escape(payload)}</pre>',
         "</details>",
     ])
-
-
-def on_language_change() -> None:
-    from core.analysis import has_inputs, run_analysis
-
-    if has_inputs():
-        try:
-            run_analysis(get_lang())
-        except Exception:
-            pass
-
-
-def render_brand() -> None:
-    lang = get_lang()
-    version = _read_version()
-    logo = _minify_svg(BRAND_LOGO_SVG)
-
-    body = "".join([
-        f'<div class="idcard">',
-        f'<div class="logo-wrap">{logo}</div>',
-        '<div class="idmeta">',
-        f'<div class="idtitle">{escape(t("brand_name", lang=lang))}</div>',
-        f'<div class="idsub">{escape(t("brand_sub", lang=lang))}</div>',
-        f'<span class="idver">v{escape(version)}</span>',
-        "</div>",
-        "</div>",
-    ])
-
-    st.markdown(body, unsafe_allow_html=True)
-
-def load_css() -> None:
-    css_path = ROOT / "assets" / "styles.css"
-    suite_css_path = ROOT / "assets" / "suite.css"
-
-    if not css_path.exists():
-        return
-
-    css = css_path.read_text(encoding="utf-8")
-    if suite_css_path.exists():
-        css += "\n" + suite_css_path.read_text(encoding="utf-8")
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    css = " ".join(css.split())
-
-    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 
 def page_header(title: str, subtitle: str) -> None:
@@ -374,4 +283,3 @@ def require_analysis() -> dict:
         st.stop()
 
     return st.session_state["analysis"]
-
