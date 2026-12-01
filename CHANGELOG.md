@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.5 - 2026-12-01
+
+- Added Dev Container Folder
+
 ## v0.2.4 - 2026-12-01
 
 - Merge branch 'main' of https://github.com/maxin-dac/datadiff-storyteller
